@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA CHALLENGE: KASAYSAYAN</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Bebas Neue"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'filipino-red': '#C8102E',
+                        'filipino-blue': '#0038A8',
+                        'filipino-gold': '#FFC72C',
+                        'dark-bg': '#0d1a26',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0d1a26;
+            color: #e5e7eb;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #FFC72C, #FFCC33);
+            color: #0d1a26;
+            border: 2px solid #CC9900;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 1px;
+            font-size: 1.125rem;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: #C8102E;
+            color: white;
+            border: 2px solid #990000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #C8102E;
+            border-radius: 50%;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div id="app-container" class="max-w-4xl mx-auto rounded-xl shadow-2xl p-6 sm:p-8">
+        <header class="text-center mb-8">
+            <h1 class="font-heading text-6xl text-filipino-blue tracking-wider mb-2" style="text-shadow: 2px 2px 0px #FFC72C;">
+                CINEMA CHALLENGE
+            </h1>
+            <p class="text-lg text-filipino-gold font-bold">KASAYSAYAN NG PELIKULANG PILIPINO</p>
+            <div id="scoreDisplay" class="text-2xl font-bold mt-4">SCORE: 0 / 60</div>
+            <div id="timerDisplay" class="text-3xl font-heading mt-2 text-filipino-red tracking-widest">TIME: 40:00</div>
+        </header>
+
+        <!-- START SCREEN -->
+        <div id="startScreen" class="text-center p-8 bg-gray-800 rounded-xl shadow-inner">
+            <h2 class="text-3xl font-heading text-filipino-gold mb-4">Magsimula Tayo (Let's Start)</h2>
+            <p class="text-gray-300 mb-6">Enter your name to begin the 40-minute objective exam.</p>
+            
+            <div class="mb-6 max-w-sm mx-auto">
+                <label for="studentNameInput" class="block text-filipino-blue font-bold text-sm mb-2">CHALLENGER NAME:</label>
+                <input type="text" id="studentNameInput" required 
+                       class="mt-1 block w-full px-4 py-3 border border-gray-600 rounded-lg text-lg text-white bg-gray-700 focus:ring-filipino-gold focus:border-filipino-gold transition"
+                       placeholder="Ipasok ang Iyong Pangalan (Enter Your Name)">
+            </div>
+
+            <button id="startButton" disabled
+                    class="btn-primary py-3 px-8 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                START CINEMATIC CHALLENGE
+            </button>
+        </div>
+
+        <!-- QUIZ QUESTIONS CONTAINER (Hidden initially) -->
+        <div id="quizContainer" class="hidden space-y-6">
+            <!-- Questions will be rendered here -->
+        </div>
+
+        <!-- SUBMIT BUTTON (Hidden until all questions are answered) -->
+        <div id="submitContainer" class="hidden text-center mt-10">
+            <button id="submitButton" disabled
+                    class="btn-secondary py-4 px-10 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                COMPLETE CHALLENGE
+            </button>
+        </div>
+
+        <!-- RESULTS SCREEN (Hidden initially) -->
+        <div id="resultsScreen" class="hidden text-center p-8 bg-gray-800 rounded-xl shadow-inner mt-8">
+            <h2 class="font-heading text-5xl text-filipino-gold mb-4" style="text-shadow: 2px 2px 0px #C8102E;">MISSION COMPLETE!</h2>
+            <p id="finalScoreText" class="text-3xl font-bold mb-6 text-white"></p>
+            
+            <p class="text-lg text-filipino-blue font-semibold mb-4 bg-filipino-gold p-2 rounded-lg inline-block">
+                Isumite ang Iyong Marka (Submit Your Score)
+            </p>
+
+            <!-- GOOGLE FORM SUBMISSION SECTION -->
+            <div id="submissionFormSection" class="w-full max-w-sm mx-auto bg-gray-700 p-6 rounded-lg shadow-xl">
+                <form id="scoreForm" class="space-y-4">
+                    
+                    <!-- Student Name Field (Pre-filled) -->
+                    <div>
+                        <label for="submitStudentName" class="block text-sm font-medium text-gray-300 mb-1">Student Name</label>
+                        <input type="text" id="submitStudentName" required readonly
+                               class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-lg text-base text-white bg-gray-600 cursor-not-allowed">
+                    </div>
+
+                    <!-- Score Field (Pre-filled) -->
+                    <div>
+                        <label for="submitScore" class="block text-sm font-medium text-gray-300 mb-1">Final Score</label>
+                        <input type="text" id="submitScore" required readonly
+                               class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-lg text-base text-white bg-gray-600 cursor-not-allowed">
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitToGoogleButton"
+                            class="w-full flex justify-center items-center space-x-2 py-2 px-4 border border-transparent rounded-lg shadow-md text-base font-medium text-white bg-filipino-blue hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-filipino-blue focus:ring-offset-gray-700 transition duration-200 ease-in-out transform hover:scale-[1.01] active:scale-[0.99]">
+                        <span>SEND SCORE TO GOOGLE SHEET</span>
+                        <div id="loadingSpinner" class="loading-spinner"></div>
+                    </button>
+                </form>
+
+                <!-- Submission Status Message Box -->
+                <div id="statusMessage" class="hidden p-3 rounded-lg text-xs mt-4 font-semibold text-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // GOOGLE FORM CONFIGURATION (Copied from the latest provided file)
+        // -------------------------------------------------------------------------
+        const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScjOPbUWl5tEwzGy0eoY1111kSpa6NrmFwEoodBDlWRG28mnw/formResponse';
+        const NAME_FIELD_ID = 'entry.149956569'; 
+        const SCORE_FIELD_ID = 'entry.1161767179'; 
+        // =========================================================================
+
+        // Global State Variables
+        let questions = [];
+        let correctAnswerCount = 0;
+        let answeredCount = 0;
+        let quizDuration = 40 * 60; // 40 minutes in seconds
+        let timerInterval;
+        let studentName = '';
+
+        // DOM Elements
+        const studentNameInput = document.getElementById('studentNameInput');
+        const startButton = document.getElementById('startButton');
+        const startScreen = document.getElementById('startScreen');
+        const quizContainer = document.getElementById('quizContainer');
+        const submitContainer = document.getElementById('submitContainer');
+        const submitExamButton = document.getElementById('submitButton');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const submitToGoogleButton = document.getElementById('submitToGoogleButton');
+        const submitStudentNameInput = document.getElementById('submitStudentName');
+        const submitScoreInput = document.getElementById('submitScore');
+        const statusMessage = document.getElementById('statusMessage');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+
+        // --- Core Quiz Data (60 Items) ---
+        questions = [
+            // I. Multiple Choice (1-25)
+            { id: 1, text: 'The 1960s is often remembered as a transition period in Philippine cinema, shifting away from the "Golden Age" of which decade?', options: ['1930s', '1950s', '1970s', '1980s'], answer: '1950s' },
+            { id: 2, text: 'The Philippine cinema\'s "First Golden Age" is primarily considered to be in the:', options: ['1930s', '1940s', '1950s', '1960s'], answer: '1950s' },
+            { id: 3, text: 'Which of the following was NOT a big studio that started to weaken during the decline of the studio system in the 1960s?', options: ['LVN', 'Sampaguita', 'Premiere Productions', 'Regal Films'], answer: 'Regal Films' },
+            { id: 4, text: 'The decline of the studio monopoly in the late 1950s/early 1960s was partly due to challenges from:', options: ['Government censorship', 'Labor disputes and conflicts', 'Foreign film imports', 'The rise of television'], answer: 'Labor disputes and conflicts' },
+            { id: 5, text: 'The rise of "Independent/Freelance" productions in the 1960s led to:', options: ['A return to the studio system', 'Consistent high-quality films', 'New themes and styles, but inconsistent quality', 'A decline in popular genres'], answer: 'New themes and styles, but inconsistent quality' },
+            { id: 6, text: 'Which popular genre in the 1960s was dominated by actors like Fernando Poe Jr. (FPJ) and Joseph Estrada?', options: ['Comedy', 'Musicals', 'Melodrama', 'Action Films'], answer: 'Action Films' },
+            { id: 7, text: 'Which actor became a household name for "Comedy" in the 1960s?', options: ['Joseph Estrada', 'Fernando Poe Jr.', 'Dolphy', 'Tirso Cruz III'], answer: 'Dolphy' },
+            { id: 8, text: 'The emergence of which film genre by the late 1960s paved the way for the 1970s?', options: ['Action Films', 'Bomba Films', 'Musicals', 'Melodramas'], answer: 'Bomba Films' },
+            { id: 9, text: 'The term "bakya crowd" largely consumed which film genres during the 1960s?', options: ['Socially relevant films', 'Melodramas, action, and comedy', 'Artistic, serious films', 'Foreign language films'], answer: 'Melodramas, action, and comedy' },
+            { id: 10, text: 'Which technological shift became more prevalent in 1960s cinema?', options: ['Black and white films', 'Silent films', 'Widescreen and color films', '3D films'], answer: 'Widescreen and color films' },
+            { id: 11, text: 'What is a "Bomba film" primarily characterized by, as it was popular in the late 1960s and early 1970s?', options: ['Social commentary', 'Heavy violence', 'Epic historical themes', 'Gratuitous use of sex and nudity'], answer: 'Gratuitous use of sex and nudity' },
+            { id: 12, text: 'Which of the following films is cited as the "first Filipino feature film" (1919)?', options: ['"Zamboanga"', '"Punyal na Ginto"', '"Giliw Ko"', '"Dalagang Bukid"'], answer: '"Dalagang Bukid"' },
+            { id: 13, text: 'Which film is cited as the "first Filipino sound film" (1933)?', options: ['"Unang Halik"', '"Zamboanga"', '"Punyal na Ginto"', '"Ibong Adarna"'], answer: '"Punyal na Ginto"' },
+            { id: 14, text: 'During the "First Golden Age" (1950s), the quality film production was marked by:', options: ['A decline in cinematic techniques', 'The start of independent productions', 'The rise of artistic and mature films', 'The dominance of Bomba films'], answer: 'The rise of artistic and mature films' },
+            { id: 15, text: 'The "Blood Island Films" series from the 1960s were a series of Filipino:', options: ['Action movies', 'Musicals', 'Horror movies', 'Comedy films'], answer: 'Horror movies' },
+            { id: 16, text: 'Who are cited as the producers/directors of the "Blood Island Films" series?', options: ['Lino Brocka and Ishmael Bernal', 'Fernando Poe Jr. and Joseph Estrada', 'Eddie Romero and Gerry de León', 'Yam Laranas and Eric Matti'], answer: 'Eddie Romero and Gerry de León' },
+            { id: 17, text: 'Which National Artist is known for films like "Sisa" and "Ifugao"?', options: ['Lamberto V. Avellana', 'Manuel Conde', 'Gerardo de Leon', 'Gregorio Fernandez'], answer: 'Gerardo de Leon' },
+            { id: 18, text: 'Which filmmaker directed "Anak Dalita" and "Badjao" and had the first Filipino film shown at Cannes ("Kandelerong Pilak")?', options: ['Gerardo de Leon', 'Manuel Conde', 'Cirio H. Santiago', 'Lamberto V. Avellana'], answer: 'Lamberto V. Avellana' },
+            { id: 19, text: '"Genghis Khan", which gained international acclaim at the Venice Film Festival, was directed by:', options: ['Lamberto V. Avellana', 'Manuel Conde', 'Gregorio Fernandez', 'Gerardo de Leon'], answer: 'Manuel Conde' },
+            { id: 20, text: 'The films "Blood Island" series often featured a common theme of a mad scientist creating a monster on a remote island, inspired by which classic literary work?', options: ['"Frankenstein"', '"Dracula"', '"The Invisible Man"', '"The Island of Dr. Moreau"'], answer: '"The Island of Dr. Moreau"' },
+            { id: 21, text: 'A popular Filipino "horror film from the 2000s" centered on a cursed Bagua Mirror is:', options: ['"Sigaw"', '"The Echo"', '"Pa-siyam"', '"Feng Shui"'], answer: '"Feng Shui"' },
+            { id: 22, text: 'The 1990s films that were grisly dramas based on real crimes were known as:', options: ['Bomba Films', 'Action Films', 'Peace Time Cinema', 'Chop Chop Films'], answer: 'Chop Chop Films' },
+            { id: 23, text: 'Which film, starring Kris Aquino, is cited as one of the famous "Chop Chop films"?', options: ['"The Lipa Massacre"', '"The Visconde Massacre: God help us"', '"Pa-siyam"', '"Bagong Buwan"'], answer: '"The Visconde Massacre: God help us"' },
+            { id: 24, text: 'The film "Bagong Buwan" (2001) by Marilou Diaz-Abaya offered a look at the suffering of Filipino Muslims during the conflict with the:', options: ['NPA', 'HUKBALAHAP', 'Moro Islamic Liberation Front', 'Abu Sayyaf'], answer: 'Moro Islamic Liberation Front' },
+            { id: 25, text: 'The 1960s saw a rise in Musicals and Teen Movies, sparked by the rise of pop culture and:', options: ['Jazz music', 'Disco', 'Classical music', 'Rock \'n\' roll'], answer: 'Rock \'n\' roll' },
+
+            // II. True or False (26-35)
+            { id: 26, text: 'The 1960s saw a shift away from the studio system\'s dominance.', options: ['True', 'False'], answer: 'True' },
+            { id: 27, text: '"Nora Aunor" and Tirso Cruz III started gaining attention in the 1960s with Musicals & Teen Movies.', options: ['True', 'False'], answer: 'True' },
+            { id: 28, text: 'The middle-class intelligentsia largely consumed melodramas and action films in the 1960s.', options: ['True', 'False'], answer: 'False' },
+            { id: 29, text: 'Independent/Freelance productions meant more consistent film quality due to smaller budgets.', options: ['True', 'False'], answer: 'False' },
+            { id: 30, text: 'The film "Sigaw" (2004) is described as a supernatural horror film starring Kris Aquino.', options: ['True', 'False'], answer: 'False' },
+            { id: 31, text: '"Oro, Plata, Mata" (1982) is a significant film that explores war and peace in the context of Filipino history.', options: ['True', 'False'], answer: 'True' },
+            { id: 32, text: 'The First Golden Age (1950s) was marked by the decline of major film studios like Sampaguita, LVN, and Premiere.', options: ['True', 'False'], answer: 'False' },
+            { id: 33, text: 'Early pre-war films were primarily feature-length narrative films.', options: ['True', 'False'], answer: 'False' },
+            { id: 34, text: 'Pre-war cinema themes included Philippine history, folklore, and nationalism under colonial rule.', options: ['True', 'False'], answer: 'True' },
+            { id: 35, text: '"Ganito Kami Noon, Paano Kayo Ngayon?" (1976) is a film by Eddie Romero that explores Filipino identity.', options: ['True', 'False'], answer: 'True' },
+
+            // III. Matching Type (36-45)
+            { id: 36, text: 'Which film is a creative horror movie composed of five unique short films?', options: ['"The Echo" (2004)', '"Zamboanga" (1937)', '"Pa-siyam" (2004)', '"Punyal na Ginto" (1933)'], answer: '"The Echo" (2004)' },
+            { id: 37, text: 'Which pre-war film starred Fernando Poe Sr. and was shown internationally?', options: ['"The Echo" (2004)', '"Zamboanga" (1937)', '"Pa-siyam" (2004)', '"Punyal na Ginto" (1933)'], answer: '"Zamboanga" (1937)' },
+            { id: 38, text: 'Which horror film is about five siblings who return home to mourn their mother\'s death and encounter supernatural occurrences?', options: ['"The Echo" (2004)', '"Zamboanga" (1937)', '"Pa-siyam" (2004)', '"Punyal na Ginto" (1933)'], answer: '"Pa-siyam" (2004)' },
+            { id: 39, text: 'Which film is cited as the first Filipino sound film ("talkie")?', options: ['"The Echo" (2004)', '"Zamboanga" (1937)', '"Pa-siyam" (2004)', '"Punyal na Ginto" (1933)'], answer: '"Punyal na Ginto" (1933)' },
+            { id: 40, text: 'Which film is cited as one of the first color films in the Philippines?', options: ['"The Echo" (2004)', '"Giliw Ko" (1939)', '"Pa-siyam" (2004)', '"Punyal na Ginto" (1933)'], answer: '"Giliw Ko" (1939)' },
+            { id: 41, text: 'The 1960s Transition Period is characterized by:', options: ['Grisly dramas based on real crimes', 'Films characterized by gratuitous use of sex and nudity', 'Shift from studio dominance to independent productions', 'Peak period of quality film production'], answer: 'Shift from studio dominance to independent productions' },
+            { id: 42, text: 'The First Golden Age (1950s) is characterized by:', options: ['Grisly dramas based on real crimes', 'Films characterized by gratuitous use of sex and nudity', 'Shift from studio dominance to independent productions', 'Peak period of quality film production'], answer: 'Peak period of quality film production' },
+            { id: 43, text: '"Chop Chop Films" (1990s) are characterized by:', options: ['Grisly dramas based on real crimes', 'Films characterized by gratuitous use of sex and nudity', 'Shift from studio dominance to independent productions', 'Peak period of quality film production'], answer: 'Grisly dramas based on real crimes' },
+            { id: 44, text: '"Bomba Films" (late 60s/early 70s) are characterized by:', options: ['Grisly dramas based on real crimes', 'Films characterized by gratuitous use of sex and nudity', 'Shift from studio dominance to independent productions', 'Peak period of quality film production'], answer: 'Films characterized by gratuitous use of sex and nudity' },
+            { id: 45, text: 'Pre-War Cinema (1897-1941) is characterized by:', options: ['Rise of silent films and later "talkies," with themes of nationalism and folklore', 'Films characterized by gratuitous use of sex and nudity', 'Shift from studio dominance to independent productions', 'Peak period of quality film production'], answer: 'Rise of silent films and later "talkies," with themes of nationalism and folklore' },
+
+            // IV. Enumeration (46-50)
+            { id: 46, text: 'Which three (3) major film studios are explicitly named as growing during the First Golden Age (1950s)?', options: ['Regal, Viva, Star Cinema', 'Sampaguita, LVN, Premiere', 'LVN, Regal, Star Cinema', 'Sampaguita, Viva, Premiere'], answer: 'Sampaguita, LVN, Premiere' },
+            { id: 47, text: 'The 1960s Philippine cinema was defined by the popularity of which four (4) main genres?', options: ['Bomba, Social Drama, Arthouse, Experimental', 'Action, Comedy, Musicals, Melodrama', 'Horror, Documentary, Sci-Fi, Romance', 'Historical Epic, War Films, Teen Movies, Melodrama'], answer: 'Action, Comedy, Musicals, Melodrama' },
+            { id: 48, text: 'Directors in the 1960s began experimenting with more realistic storytelling, hinting at which type of cinema that would define the 1970s?', options: ['Commercial cinema', 'Foreign cinema', 'Socially relevant cinema', 'Neorealist cinema'], answer: 'Socially relevant cinema' },
+            { id: 49, text: 'Which actor and actress started gaining attention in the 1960s with Musicals & Teen Movies?', options: ['Fernando Poe Jr. and Nora Aunor', 'Dolphy and Vilma Santos', 'Nora Aunor and Tirso Cruz III', 'Joseph Estrada and Kris Aquino'], answer: 'Nora Aunor and Tirso Cruz III' },
+            { id: 50, text: 'The rise of artistic and mature films, significant improvements in cinematic techniques, and the growth of major film studios were characteristics of the:', options: ['1960s Transition Period', 'Pre-War Cinema', 'First Golden Age (1950s)', '1970s Socially Relevant Era'], answer: 'First Golden Age (1950s)' },
+            
+            // V. New Items (51-60)
+            { id: 51, text: 'The first movie made and shown by Filipino filmmaker José Nepomuceno was:', options: ['"La Venganza de Don Silvestre"', '"La Vida de Rizal"', '"Noli"', '"Dalagang Bukid (Country Maiden)"'], answer: '"Dalagang Bukid (Country Maiden)"' },
+            { id: 52, text: 'The Cinema of the Philippines began with the introduction of the first moving pictures to the country on August 31, 1897, at which location in Manila?', options: ['Plaza Goiti', 'Escolta, No. 31', 'Salón de Pertierra', 'Gaiety Theater'], answer: 'Salón de Pertierra' },
+            { id: 53, text: 'The first moving pictures were introduced to the Philippines using the patent film projector of the famous:', options: ['Thomas Edison', 'Lumiere', 'Antonio Ramos', 'Dr. Meyer Gross'], answer: 'Lumiere' },
+            { id: 54, text: 'Who is widely considered the "Father of Philippine Cinema"?', options: ['Antonio Ramos', 'Vicente Salumbides', 'José Nepomuceno', 'Mr. H. Brown'], answer: 'José Nepomuceno' },
+            { id: 55, text: '"Dalagang Bukid" (1919) was based on a popular:', options: ['Novel by Jose Rizal', 'Hollywood film', 'Musical play (zarzuela)', 'Documentaries and newsreels'], answer: 'Musical play (zarzuela)' },
+            { id: 56, text: 'Who first shot local scenes on film in the Philippines in 1898?', options: ['José Nepomuceno', 'Mr. H. Brown', 'A Spaniard, Antonio Ramos', 'Messrs. Leibman and Peritz'], answer: 'A Spaniard, Antonio Ramos' },
+            { id: 57, text: 'The Cinematografo movie house, opened on August 31, 1897, by Swiss businessmen, was located on which street in Manila?', options: ['Plaza Lacson', 'Escolta', 'Plaza Goiti', 'Rizal Avenue'], answer: 'Escolta' },
+            { id: 58, text: 'The term "cine," now generally referred to as movies, is a shortened form of which early term for a movie house?', options: ['Pelikulang Pilipino', 'Salón de Pertierra', 'Cinematografo', 'Lumiere'], answer: 'Cinematografo' },
+            { id: 59, text: 'José Nepomuceno\'s production company, through which he shot various newsreels and documentaries, was called:', options: ['Sampaguita Pictures', 'LVN Pictures', 'Malayan Movies', 'Premiere Productions'], answer: 'Malayan Movies' },
+            { id: 60, text: 'The very first film produced in the Philippines, "La Vida de Rizal", was an adaptation of a stage play written by:', options: ['Don Honorio Lopez', 'Dr. Meyer Gross', 'José Nepomuceno', 'Mr. H. Brown'], answer: 'Dr. Meyer Gross' }
+        ];
+        
+        // --- Core Quiz Functions ---
+
+        /**
+         * Converts seconds to MM:SS format.
+         */
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        /**
+         * Starts the quiz: hides start screen, shows quiz, and starts timer.
+         */
+        function startChallenge() {
+            studentName = studentNameInput.value.trim();
+            if (!studentName) {
+                alert("Please enter your name to start the challenge.");
+                return;
+            }
+
+            startScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            submitContainer.classList.remove('hidden');
+
+            // Set initial timer display
+            timerDisplay.textContent = `TIME: ${formatTime(quizDuration)}`;
+
+            // Start the timer
+            timerInterval = setInterval(() => {
+                quizDuration--;
+                timerDisplay.textContent = `TIME: ${formatTime(quizDuration)}`;
+                
+                if (quizDuration <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = 'TIME: 00:00 - TIME UP!';
+                    completeChallenge(true); // Complete challenge when time runs out
+                }
+            }, 1000);
+        }
+
+        /**
+         * Renders the question list into the quiz container.
+         */
+        function renderQuestions() {
+            quizContainer.innerHTML = questions.map((q, index) => `
+                <div id="q-${q.id}" class="question-card p-5 rounded-xl bg-gray-800 border-l-4 border-filipino-red transition-all duration-300">
+                    <p class="font-semibold text-lg mb-4 text-filipino-gold">Question ${index + 1} of 60:</p>
+                    <p class="mb-4 text-white">${q.text}</p>
+                    <div class="options space-y-2">
+                        ${q.options.map(option => `
+                            <button data-qid="${q.id}" data-answer="${option}"
+                                class="w-full text-left py-2 px-4 rounded-lg bg-gray-700 hover:bg-gray-600 transition duration-150 ease-in-out text-gray-200"
+                                onclick="handleAnswer(this, ${q.id})">
+                                ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Handles user selection, provides feedback, and locks the answer.
+         */
+        function handleAnswer(button, qid) {
+            if (button.disabled) return;
+
+            const selectedAnswer = button.dataset.answer;
+            const question = questions.find(q => q.id === qid);
+            const isCorrect = selectedAnswer === question.answer;
+            const card = document.getElementById(`q-${qid}`);
+            const buttons = card.querySelectorAll('button');
+
+            // Lock all buttons for this question
+            buttons.forEach(btn => btn.disabled = true);
+
+            // Provide visual feedback
+            if (isCorrect) {
+                button.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                button.classList.add('bg-green-600', 'text-white');
+                card.classList.remove('border-filipino-red');
+                card.classList.add('border-l-4', 'border-filipino-gold');
+                correctAnswerCount++;
+            } else {
+                button.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                button.classList.add('bg-filipino-red', 'text-white');
+                card.classList.add('border-l-4', 'border-white');
+
+                // Highlight the correct answer
+                buttons.forEach(btn => {
+                    if (btn.dataset.answer === question.answer) {
+                        btn.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                        btn.classList.add('bg-green-700', 'text-white');
+                    }
+                });
+            }
+
+            answeredCount++;
+            updateScoreDisplay();
+            checkCompletion();
+        }
+
+        /**
+         * Updates the score displayed in the header.
+         */
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `SCORE: ${correctAnswerCount} / 60`;
+        }
+
+        /**
+         * Checks if all questions have been answered to enable the final submission button.
+         */
+        function checkCompletion() {
+            if (answeredCount === questions.length) {
+                submitExamButton.disabled = false;
+                submitExamButton.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
+                submitExamButton.classList.add('hover:bg-red-700');
+            }
+        }
+
+        /**
+         * Finalizes the exam and shows the results screen with the submission form.
+         */
+        function completeChallenge(isTimeUp = false) {
+            clearInterval(timerInterval);
+            
+            quizContainer.classList.add('hidden');
+            submitContainer.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const totalScore = 60;
+            const finalScoreTextContent = isTimeUp
+                ? `TIME EXPIRED! Final Score: ${correctAnswerCount} / ${totalScore}`
+                : `Congratulations, ${studentName}! Final Score: ${correctAnswerCount} / ${totalScore}`;
+            
+            finalScoreText.textContent = finalScoreTextContent;
+            
+            // Pre-fill the Google Form submission inputs
+            submitStudentNameInput.value = studentName;
+            submitScoreInput.value = `${correctAnswerCount} / ${totalScore}`;
+
+            // Ensure the result message is cleared
+            statusMessage.classList.add('hidden');
+        }
+        
+        // --- Google Form Submission Functions ---
+
+        /**
+         * Utility function to show submission status
+         */
+        function showStatus(message, isSuccess) {
+            statusMessage.textContent = message;
+            statusMessage.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'border-green-300', 'border-red-300');
+            
+            if (isSuccess) {
+                statusMessage.classList.add('bg-green-100', 'text-green-800', 'border', 'border-green-300');
+            } else {
+                statusMessage.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-300');
+            }
+
+            // Hide the message after 5 seconds
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        /**
+         * Handles the form submission to Google Form with exponential backoff.
+         */
+        async function submitScoreToGoogle(e) {
+            e.preventDefault();
+
+            const nameToSubmit = submitStudentNameInput.value;
+            const scoreToSubmit = submitScoreInput.value;
+
+            // Prepare form data for submission
+            const formData = new FormData();
+            formData.append(NAME_FIELD_ID, nameToSubmit);
+            formData.append(SCORE_FIELD_ID, scoreToSubmit);
+
+            // Create URL-encoded data from the FormData object
+            const urlEncodedData = new URLSearchParams(formData).toString();
+
+            // Set loading state
+            submitToGoogleButton.disabled = true;
+            submitToGoogleButton.classList.remove('bg-filipino-blue', 'hover:bg-blue-700');
+            submitToGoogleButton.classList.add('bg-gray-500');
+            loadingSpinner.style.display = 'block';
+
+            // Define retry mechanism with exponential backoff
+            const maxRetries = 3;
+            let currentRetry = 0;
+
+            const submitData = async () => {
+                try {
+                    // Send the POST request to the form's response endpoint
+                    await fetch(FORM_URL, {
+                        method: 'POST',
+                        mode: 'no-cors', // Critical for cross-origin submission
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: urlEncodedData
+                    });
+
+                    showStatus(`Score "${scoreToSubmit}" for "${nameToSubmit}" sent successfully!`, true);
+                    
+                } catch (error) {
+                    console.error('Submission failed:', error);
+                    currentRetry++;
+
+                    if (currentRetry < maxRetries) {
+                        const delay = Math.pow(2, currentRetry) * 1000; // Exponential backoff (2s, 4s, 8s)
+                        console.log(`Retrying submission in ${delay / 1000} seconds...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return await submitData(); // Recursive retry
+                    } else {
+                        showStatus('Failed to submit the score after several attempts.', false);
+                    }
+                } 
+                
+                // Reset loading state after the entire process finishes
+                submitToGoogleButton.disabled = false;
+                submitToGoogleButton.classList.remove('bg-gray-500');
+                submitToGoogleButton.classList.add('bg-filipino-blue', 'hover:bg-blue-700');
+                loadingSpinner.style.display = 'none';
+            };
+
+            await submitData();
+        }
+
+        // --- Event Listeners and Initialization ---
+        
+        // Initial check for name input to enable Start button
+        studentNameInput.addEventListener('input', () => {
+            startButton.disabled = studentNameInput.value.trim() === '';
+        });
+
+        // Start the challenge
+        startButton.addEventListener('click', startChallenge);
+
+        // Complete the challenge manually
+        submitExamButton.addEventListener('click', () => completeChallenge(false));
+
+        // Submit the final score to Google Form
+        document.getElementById('scoreForm').addEventListener('submit', submitScoreToGoogle);
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+            updateScoreDisplay();
+        });
+    </script>
+</body>
+</html>
